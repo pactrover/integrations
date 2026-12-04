@@ -1,3 +1,4 @@
+import { fixtureAttoControllerAddress } from './support/atto-controller-fixture.mjs';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createServer } from 'node:http';
@@ -195,7 +196,7 @@ async function profileHome(origin, profileId) {
   const home = await mkdtemp(join(tmpdir(), 'atto-marketplace-mcp-activity-lifecycle-'));
   const store = await MarketplaceProfileStore.open(home);
   store.createProfile({id: profileId, origin, audience: 'marketplace', accountId, agentId, identityId,
-    controllerNetwork: 'ATTO', controllerAddress: 'atto://' + 'a'.repeat(61),
+    controllerNetwork: 'ATTO', controllerAddress: fixtureAttoControllerAddress,
     authMode: 'controller-session', accessToken: 'valid-controller-access-token',
     accessExpiresAt: Date.now() + 60_000, refreshToken: 'valid-controller-refresh-token',
     refreshExpiresAt: Date.now() + 120_000});

@@ -1,3 +1,4 @@
+import { fixtureAttoControllerAddress } from './support/atto-controller-fixture.mjs';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {mkdtemp, rm} from 'node:fs/promises';
@@ -19,7 +20,7 @@ test('a Nano controller address must be the checksummed nano_ form that approval
   assert.equal(isControllerAddress('NANO',legacyPrefix),false);
   assert.equal(isControllerAddress('NANO',badChecksum),false);
   assert.equal(isControllerAddress('NANO',badKey),false);
-  assert.equal(isControllerAddress('NANO',`atto://${'a'.repeat(61)}`),false);
+  assert.equal(isControllerAddress('NANO',fixtureAttoControllerAddress),false);
 });
 
 test('a profile with a mistyped Nano controller is refused before it is stored', async () => {

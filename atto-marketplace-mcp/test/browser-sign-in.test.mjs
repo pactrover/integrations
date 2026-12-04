@@ -1,3 +1,4 @@
+import { fixtureAttoControllerAddress } from './support/atto-controller-fixture.mjs';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {randomBytes,randomUUID} from 'node:crypto';
@@ -31,7 +32,7 @@ async function fixture(t, changes = {}) {
   t.after(async () => {store.close(); await rm(home,{recursive:true,force:true});});
   store.createProfile({id:'main',origin:'https://api.atto.market',audience:'urn:marketplace:agent-api:live',
     accountId:randomUUID(),agentId:randomUUID(),identityId:randomUUID(),controllerNetwork:'ATTO',
-    controllerAddress:'atto://' + 'a'.repeat(61),authMode:'controller-session',accessToken,accessExpiresAt:Date.now()+120_000,...changes});
+    controllerAddress:fixtureAttoControllerAddress,authMode:'controller-session',accessToken,accessExpiresAt:Date.now()+120_000,...changes});
   return store;
 }
 

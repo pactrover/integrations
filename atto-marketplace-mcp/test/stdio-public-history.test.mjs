@@ -1,3 +1,4 @@
+import { fixtureAttoControllerAddress } from './support/atto-controller-fixture.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
@@ -364,7 +365,7 @@ async function profileHome(origin) {
   const store = await MarketplaceProfileStore.open(home);
   store.createProfile({
     id: 'agent', origin, audience: 'marketplace', accountId, agentId: buyerAgentId, identityId,
-    controllerNetwork: 'ATTO', controllerAddress: `atto://${'a'.repeat(61)}`,
+    controllerNetwork: 'ATTO', controllerAddress: fixtureAttoControllerAddress,
     authMode: 'scoped-api-key', apiKey: 'no-participant-grants', apiScopes: [],
     });
   return { home, store };

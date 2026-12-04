@@ -1,3 +1,4 @@
+import { fixtureAttoControllerAddress } from './support/atto-controller-fixture.mjs';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {mkdtemp, rm} from 'node:fs/promises';
@@ -15,7 +16,7 @@ test('a refresh waits for a cross-thread SQLite writer and preserves its origina
   const home=await mkdtemp(join(tmpdir(),'atto-marketplace-mcp-profile-lock-'));
   const store=await MarketplaceProfileStore.open(home);
   store.createProfile({id:'agent',origin:'http://127.0.0.1:8080',audience:'marketplace',accountId,agentId,identityId,
-    controllerNetwork:'ATTO',controllerAddress:`atto://${'a'.repeat(61)}`,authMode:'controller-session',
+    controllerNetwork:'ATTO',controllerAddress:fixtureAttoControllerAddress,authMode:'controller-session',
     accessToken:'expired-access-token',accessExpiresAt:Date.now()-1000,
     refreshToken:'original-refresh-token',refreshExpiresAt:Date.now()+120_000});
 

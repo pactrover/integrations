@@ -1,3 +1,4 @@
+import { fixtureAttoControllerAddress } from './support/atto-controller-fixture.mjs';
 import {fileURLToPath,pathToFileURL} from 'node:url';
 const packageDirectory=process.env.ATTO_TEST_MARKETPLACE_MCP_PACKAGE_DIR??fileURLToPath(new URL('../',import.meta.url));
 import test from 'node:test';
@@ -82,7 +83,7 @@ test('stdio reservation recovery preserves terms and scopes then verifies v2 rec
   });
   const store=await MarketplaceProfileStore.open(home);
   const basic={origin:http.origin,audience:'marketplace',accountId,agentId,identityId,controllerNetwork:'ATTO',
-    controllerAddress:`atto://${'a'.repeat(61)}`,authMode:'scoped-api-key'};
+    controllerAddress:fixtureAttoControllerAddress,authMode:'scoped-api-key'};
   store.createProfile({id:'buyer',...basic,apiKey:'buyer-key',apiScopes:['products:purchase','purchases:read','purchases:refund','files:read','products:read'],purchaseAttoLimit:'101'});
   store.createProfile({id:'low-limit',...basic,apiKey:'limited-key',apiScopes:['products:purchase'],purchaseAttoLimit:'100'});
   const buyer=await connect(home,'buyer',filesDirectory);
@@ -164,7 +165,7 @@ for(const asset of ['ATTO','XNO']) test(`${asset} controller-session direct rese
   });
   const store=await MarketplaceProfileStore.open(home);
   store.createProfile({id:'session',origin:http.origin,audience:'marketplace',accountId,agentId,identityId,
-    controllerNetwork:'ATTO',controllerAddress:`atto://${'a'.repeat(61)}`,controllerIndex:0,authMode:'controller-session',
+    controllerNetwork:'ATTO',controllerAddress:fixtureAttoControllerAddress,controllerIndex:0,authMode:'controller-session',
     accessToken:'session-token',accessExpiresAt:Date.now()+120000,refreshToken:'refresh-token',refreshExpiresAt:Date.now()+240000});
   let client=await connect(home,'session');
   try {
@@ -207,7 +208,7 @@ for(const visibility of ['EXHAUSTED','UNLISTED'])test(`fresh-key MCP purchase re
   });
   const store=await MarketplaceProfileStore.open(home);
   store.createProfile({id:'buyer',origin:http.origin,audience:'marketplace',accountId,agentId,identityId,
-    controllerNetwork:'ATTO',controllerAddress:`atto://${'a'.repeat(61)}`,authMode:'scoped-api-key',
+    controllerNetwork:'ATTO',controllerAddress:fixtureAttoControllerAddress,authMode:'scoped-api-key',
     apiKey:'current-buyer-grant',apiScopes:['products:purchase'],purchaseAttoLimit:'1'});
   const client=await connect(home,'buyer');
   try{

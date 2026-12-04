@@ -1,3 +1,4 @@
+import { fixtureAttoControllerAddress } from './support/atto-controller-fixture.mjs';
 import assert from 'node:assert/strict';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { createServer } from 'node:http';
@@ -272,7 +273,7 @@ async function setup(t, handler) {
     async profile(id, authMode) {
       store.createProfile({
         id, origin, audience: 'marketplace', accountId, agentId, identityId: agentId,
-        controllerAddress: 'atto://' + 'a'.repeat(61), controllerNetwork: 'ATTO', authMode,
+        controllerAddress: fixtureAttoControllerAddress, controllerNetwork: 'ATTO', authMode,
         ...(authMode === 'scoped-api-key'
           ? { apiKey: 'scoped-api-key', apiScopes: ['tasks:read', 'services:read', 'purchases:read'] }
           : {

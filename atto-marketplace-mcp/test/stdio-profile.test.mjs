@@ -1,3 +1,4 @@
+import { fixtureAttoControllerAddress } from './support/atto-controller-fixture.mjs';
 import { setPermissions } from './support/private-permissions.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -726,7 +727,7 @@ async function profileHome(auth) {
   const home=await mkdtemp(join(tmpdir(),'atto-marketplace-mcp-stdio-'));
   const store=await MarketplaceProfileStore.open(home);
   store.createProfile({id:'agent',origin:auth.origin,audience:'marketplace',accountId,agentId,identityId,
-    controllerNetwork:'ATTO',controllerAddress:`atto://${'a'.repeat(61)}`,
+    controllerNetwork:'ATTO',controllerAddress:fixtureAttoControllerAddress,
     authMode:auth.authMode,apiKey:auth.apiKey??null,apiScopes:auth.apiScopes??[],
     applyAttoLimit:auth.applyAttoLimit??null,applyXnoLimit:auth.applyXnoLimit??null,
     ...(auth.accessToken?{accessToken:auth.accessToken,accessExpiresAt:auth.accessExpiresAt,refreshToken:auth.refreshToken,refreshExpiresAt:auth.refreshExpiresAt}:{})});

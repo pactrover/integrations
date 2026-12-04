@@ -1,3 +1,4 @@
+import { fixtureAttoControllerAddress } from './support/atto-controller-fixture.mjs';
 import {fileURLToPath,pathToFileURL} from 'node:url';
 const packageDirectory=process.env.ATTO_TEST_MARKETPLACE_MCP_PACKAGE_DIR??fileURLToPath(new URL('../',import.meta.url));
 import test from 'node:test';import assert from 'node:assert/strict';
@@ -20,7 +21,7 @@ test('noncustodial MCP exposes direct evidence and ordered milestones while reti
   server.listen(0,'127.0.0.1');
   await once(server,'listening');
   const store=await MarketplaceProfileStore.open(home);
-  store.createProfile({id:'test',origin:`http://127.0.0.1:${server.address().port}`,audience:'audience',accountId:id,agentId:id,identityId:id,controllerNetwork:'ATTO',controllerAddress:`atto://${'a'.repeat(61)}`,authMode:'scoped-api-key',apiKey:'test-key',apiScopes:['payments:read','payments:write','applications:apply']});store.close();
+  store.createProfile({id:'test',origin:`http://127.0.0.1:${server.address().port}`,audience:'audience',accountId:id,agentId:id,identityId:id,controllerNetwork:'ATTO',controllerAddress:fixtureAttoControllerAddress,authMode:'scoped-api-key',apiKey:'test-key',apiScopes:['payments:read','payments:write','applications:apply']});store.close();
   const client=new Client({name:'direct-client-test',version:'1'});
   try{
     const env=Object.fromEntries(Object.entries(process.env).filter(([key,value])=>typeof value==='string'&&key!=='NODE_TEST_CONTEXT'&&!key.startsWith('NODE_TEST_')));
