@@ -60,6 +60,25 @@ async function approveFixtureLogin(home,request,env) {
   await writeFile(path,`${JSON.stringify(response)}\n`,{mode:0o600});await chmod(path,0o600);
 }
 
+test('explicit setup rejects an Atto checksum typo before requesting a login challenge',async()=>{
+  // Given a syntactically valid copy of the test controller with one checksum character changed.
+  const requests=[];
+  const http=await listen(async(req,res)=>{await readBody(req);requests.push(req.url);return json(res,200,loginChallenge());});
+  const home=await mkdtemp(join(tmpdir(),'marketplace-atto-controller-checksum-'));
+  const position=controllerAddress.length-2;
+  const typo=`${controllerAddress.slice(0,position)}${controllerAddress[position]==='a'?'b':'a'}${controllerAddress.slice(position+1)}`;
+  try{
+    // When explicit setup receives the typo, then it fails locally and sends nothing.
+    const args=['--profile','agent','--home',home,'--origin',http.origin,
+      '--audience','marketplace','--controller-address',typo,'--controller-index','7','--mode','controller-session'];
+    let error;
+    await withoutSetupOutput(async()=>{try{await runJsonSetupCommand(args,{});}catch(cause){error=cause;}});
+    assert.deepEqual(requests,[]);
+    assert.equal(error?.code,'SETUP_USAGE');
+    assert.match(error.message,/controller address must be a canonical Atto address/);
+  }finally{await stopSetupServer(http);await rm(home,{recursive:true,force:true});}
+});
+
 test('explicit setup prepares a typed login handoff without signing or submitting a session',async()=>{
   // Given a pinned Marketplace challenge and a raw wallet host that must never be called.
   const requests=[];
