@@ -1,0 +1,76 @@
+name: Windows earnings fixture comparison
+on:
+  push:
+    branches: [verify/earnings-cleanup-86-8ea4675]
+permissions:
+  contents: read
+jobs:
+  compare:
+    if: github.repository == 'pactrover/integrations'
+    runs-on: windows-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        shell: bash
+    env:
+      BEFORE: 8ea46751ddcef833d52389256652bb9bc4be1636
+      AFTER: 9c93bb5c7d35d2ac673b2dd044ec8a2a51f4cd6c
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 3
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24.23.0'
+          package-manager-cache: false
+      - name: Confirm the two pinned trees and build once
+        run: |
+          test "$(git rev-parse HEAD~1)" = "$AFTER"
+          test "$(git rev-parse HEAD~2)" = "$BEFORE"
+          git diff --exit-code "$AFTER" HEAD -- . ':(exclude).github/workflows/earnings-cleanup-comparison.yml'
+          git diff --exit-code "$BEFORE" "$AFTER" -- . ':(exclude)atto-cli/test/marketplace-wallet-inspection.test.mjs' ':(exclude)atto-marketplace-mcp/test/earning-receipt.test.mjs'
+          git diff --stat "$BEFORE" "$AFTER"
+          node -p 'process.platform + " " + process.version'
+          npm ci --no-audit --no-fund --ignore-scripts
+          npm run build
+      - name: Compare each case directly, with a 15 second process cap
+        timeout-minutes: 2
+        run: |
+          node --input-type=module <<'JS'
+          import {execFileSync, spawnSync} from 'node:child_process';
+          import assert from 'node:assert/strict';
+          assert.equal(process.version, 'v24.23.0');
+          const cases = [
+            ['receive grants bind', 'atto-cli/test/marketplace-wallet-inspection.test.mjs'],
+            ['ATTO uses confirmed', 'atto-marketplace-mcp/test/earning-receipt.test.mjs'],
+          ];
+          for (const phase of ['BEFORE', 'AFTER']) {
+            const ref = process.env[phase];
+            console.log(phase, ref);
+            execFileSync('git', ['restore', '--source', ref, '--worktree', '--', ...cases.map(c => c[1])]);
+            execFileSync('git', ['diff', '--exit-code', ref, '--', ...cases.map(c => c[1])]);
+            for (const [pattern, file] of cases) {
+              // A direct Node process, not a harness with a worker stuck behind it.
+              const result = spawnSync(process.execPath, ['--test-reporter=tap', '--test-name-pattern=' + pattern, file],
+                {encoding:'utf8', timeout:15000, windowsHide:true});
+              const report = result.stdout || '';
+              console.log(file, 'exit:', result.status, 'error:', result.error?.code || 'none');
+              for (const line of report.split(/\r?\n/)) {
+                if (/^(not ok |ok |# (pass|fail) )|^\s+(failureType|code):/.test(line)) console.log(line);
+                if (line.includes('EBUSY:') && line.includes('unlink')) console.log('EBUSY unlink', line.split(/[\\/]/).at(-1));
+              }
+              if (result.error && result.error.code !== 'ETIMEDOUT') throw result.error;
+              if (phase === 'AFTER') {
+                assert.equal(result.status, 0);
+                assert.match(report, /^ok 1 - /m);
+                assert.match(report, /^# pass 1\r?$/m);
+              }
+            }
+          }
+          JS
+          git diff --exit-code -- atto-cli/test/marketplace-wallet-inspection.test.mjs atto-marketplace-mcp/test/earning-receipt.test.mjs
+      - name: Run both complete files plus direct payments and the remaining earnings files
+        timeout-minutes: 3
+        run: |
+          node scripts/test.mjs atto-cli/test/marketplace-wallet-inspection.test.mjs atto-marketplace-mcp/test/direct-payments.test.mjs 'atto-marketplace-mcp/test/earn*.test.mjs'
