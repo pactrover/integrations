@@ -66,11 +66,13 @@ test('ATTO uses confirmed OPEN and RECEIVE history without wallet credentials or
     if (path === '/accounts/' + key + '/receivables/stream') return stream(receivables);
     response.writeHead(404).end();
   });
+  // Release both resources before temporaryWallet's removal hook, even on assertion failure.
+  using cleanup = new DisposableStack();
   server.listen(0, '127.0.0.1');
   await once(server, 'listening');
-  t.after(() => { server.closeAllConnections(); server.close(); });
+  cleanup.defer(() => { server.closeAllConnections(); server.close(); });
   const state = new StateStore(directory);
-  t.after(() => state.close());
+  cleanup.defer(() => state.close());
   state.set('identity', { address, fingerprint: 'a'.repeat(64) });
   state.set('addresses', [{ address, publicKey: key, index: 0, active: true }]);
   state.set('settings', { network: 'LOCAL', nodeUrl: 'http://127.0.0.1:' + server.address().port });

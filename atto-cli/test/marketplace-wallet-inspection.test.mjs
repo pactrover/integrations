@@ -300,8 +300,10 @@ test('saved identity and account fields reject terminal control text before retu
 test('receive grants bind the reviewed wallet and survive legacy settings writes independently of spending', async t => {
   const f = await fixture(t);
   terminal(t);
+  // Release SQLite handles before the fixture's directory-removal hook runs on Windows.
+  await using cleanup = new AsyncDisposableStack();
   const app = f.open();
-  t.after(() => app.close());
+  cleanup.defer(() => app.close());
   const before = savedRows(f.directory);
   const expected = await inspectMarketplaceWalletSetup({ directory: f.directory, index: 1 });
   const grant = { directory: f.directory, index: 1, address: expected.address, network: expected.network, enabled: true, terminalConfirmed: true };
